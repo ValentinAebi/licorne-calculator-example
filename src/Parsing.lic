@@ -1,0 +1,93 @@
+
+typealias Operator = {'+', '-', '*', '/'}
+
+class ExprParser(s: NonEmptyString) {
+    val iter = ParsingIterator(s)
+
+    fun parse(): Result[Expr] {
+        val res = parseAddOrSub()
+        if (res is Success && !iter.isTerminated()) {
+            return Failure("unexpected characters after valid input " ++ str(res.value()))
+        }
+        return res
+    }
+
+    private fun parseAddOrSub(): Result[Expr] =
+        parseExprFamily(['+', '-']){ parseMulOrDiv() }
+
+    private fun parseMulOrDiv(): Result[Expr] =
+        parseExprFamily(['*', '/']) { parseConstOrParenth() }
+
+    private fun parseExprFamily(
+        operators: Array[Operator],
+        parseSubFamily: () -> Result[Expr]
+    ): Result[Expr] {
+        val firstOperandRes = parseSubFamily()
+        if (firstOperandRes is Failure) {
+            return firstOperandRes
+        }
+        var expr = firstOperandRes.value()
+        while (operators.contains(iter.current())) {
+            val op = iter.current()
+            if (!iter.move()) {
+                return Failure("expected an operand, found end of input")
+            }
+            val operandRes = parseSubFamily()
+            if (operandRes is Failure) {
+                return operandRes
+            }
+            if (!operators.contains(op)) {
+                return Failure("unexpected character: " ++ str(op))
+            }
+            expr = mkExpr(expr, op!!, operandRes.value())
+        }
+        return Success(expr)
+    }
+
+    private fun mkExpr(lhs: Expr, op: Operator, rhs: Expr): Expr =
+        if (op == '+') Plus(lhs, rhs)
+        else if (op == '-') Minus(lhs, rhs)
+        else if (op == '*') Times(lhs, rhs)
+        else if (op == '/') Div(lhs, rhs)
+
+    private fun parseConstOrParenth(): Result[Expr] {
+        if (iter.current() == '(') {
+            if (!iter.move()) {
+                return Failure("unexpected end of input after parenthesis")
+            }
+            val parseRes = parseAddOrSub()
+            if (parseRes is Success) {
+                if (iter.current() == ')') {
+                    iter.move()
+                } else {
+                    return Failure("expected closing parenthesis")
+                }
+            }
+            return parseRes
+        } else {
+            var digits = ""
+            if (iter.current() == '-') {
+                digits ++= "-"
+                iter.move()
+            }
+            while (true) {
+                val curr = iter.current()
+                if ('0' <= curr && curr <= '9') {
+                    digits ++= str(curr)
+                } else {
+                    return terminateNumber(digits)
+                }
+                if (!iter.move()) {
+                    return terminateNumber(digits)
+                }
+            }
+        }
+    }
+
+    private fun terminateNumber(digits: String): Result[Const] {
+        val value = Integer.parseInt(digits)
+        return if (value == null) Failure("expected a number, found " ++ digits)
+        else Success(Const(value))
+    }
+
+}

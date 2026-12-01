@@ -1,0 +1,16 @@
+import Expression.getOperator
+
+object PrettyPrinter {
+
+    fun prettyPrint(expr: Expr): String =
+        if (expr is Binop) {
+            pp(expr.left()) ++ " " ++ str(getOperator(expr)) ++ " " ++ pp(expr.right())
+        } else if (expr is Const) {
+            str(expr.value())
+        }
+
+    private fun pp(expr: Expr): String =
+        if (expr is Binop) "(" ++ prettyPrint(expr) ++ ")"
+        else prettyPrint(expr)
+
+}

@@ -1,0 +1,19 @@
+
+class ParsingIterator(val s: NonEmptyString) {
+    var idx: Idx(s) = 0
+
+    fun current(): Char = s.charAt(idx)
+
+    fun move(): Boolean {
+        val idx = this.idx
+        if (idx < s.size() - 1) {
+            this.idx = idx + 1
+            return true
+        } else {
+            return false
+        }
+    }
+
+    fun isTerminated(): Boolean = idx >= s.size() - 1
+
+}

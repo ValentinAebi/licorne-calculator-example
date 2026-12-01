@@ -1,0 +1,39 @@
+
+sealed interface Expr {
+    fun eval(): Int
+}
+
+data class Const(val value: Int) : Expr {
+    fun eval(): Int = value
+}
+
+sealed interface Binop : Expr {
+    fun left(): Expr
+    fun right(): Expr
+}
+
+data class Plus(val left: Expr, val right: Expr) : Binop {
+    fun eval(): Int = left().eval() + right().eval()
+}
+
+data class Minus(val left: Expr, val right: Expr) : Binop {
+    fun eval(): Int = left().eval() - right().eval()
+}
+
+data class Times(val left: Expr, val right: Expr) : Binop {
+    fun eval(): Int = left().eval() * right().eval()
+}
+
+data class Div(val left: Expr, val right: Expr) : Binop {
+    fun eval(): Int = left().eval() / right().eval()!!
+}
+
+object Expression {
+
+    fun getOperator(binop: Binop): Operator =
+        if (binop is Plus) '+'
+        else if (binop is Minus) '-'
+        else if (binop is Times) '*'
+        else if (binop is Div) '/' 
+
+}

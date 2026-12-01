@@ -1,0 +1,29 @@
+
+object Main {
+
+    fun main(args: Array[String]) {
+        val exprString = combineArgs(args)
+        if (exprString.size() == 0) {
+            println("the program expected an expression as its unique argument")
+            return
+        }
+        val res = ExprParser(exprString).parse()
+        if (res is Failure) {
+            println(res.msg())
+            return
+        }
+        val expr = res.value()
+        val parenthesized = PrettyPrinter.prettyPrint(expr)
+        val result = expr.eval()
+        println(parenthesized ++ " = " ++ str(result))
+    }
+
+    private fun combineArgs(args: Array[String]): String {
+        var result = ""
+        for (arg in args) {
+            result ++= arg
+        }
+        return result
+    }
+    
+}
