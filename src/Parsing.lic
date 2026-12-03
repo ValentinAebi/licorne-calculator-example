@@ -1,3 +1,4 @@
+import PrettyPrinter.prettyPrint
 
 typealias Operator = {'+', '-', '*', '/'}
 
@@ -7,7 +8,7 @@ class ExprParser(s: NonEmptyString) {
     fun parse(): Result[Expr] {
         val res = parseAddOrSub()
         if (res is Success && !iter.isTerminated()) {
-            return Failure("unexpected characters after valid input " ++ str(res.value()))
+            return Failure("unexpected characters after valid input " ++ prettyPrint(res.value()))
         }
         return res
     }
